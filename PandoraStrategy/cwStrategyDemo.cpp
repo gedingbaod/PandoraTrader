@@ -23,7 +23,7 @@ void cwStrategyDemo::PriceUpdate(cwMarketDataPtr pPriceData)
 
 	//定义map，用于保存挂单信息 
 	std::map<cwActiveOrderKey, cwOrderPtr> WaitOrderList;
-	//获取挂单信  当前持仓信息
+	//获取挂单信息  当前持仓信息
 	GetPositionsAndActiveOrders(CurrentPosMap, WaitOrderList);
 
 	//找出当前合约的持仓

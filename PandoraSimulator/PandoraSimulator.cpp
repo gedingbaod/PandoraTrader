@@ -55,16 +55,17 @@ std::string				m_strStrategyConfigFile;
 
 unsigned int PriceServerThread()
 {
-
+	// 连接模拟器
 	m_TradeChannel.Connect(&m_PegasusSimulator);
 
 #ifdef REALTIME_QUOTE
 	m_mdCollector.m_bNoUseBasicMdUpdate = true;
 #endif
-
+	// 设置登录参数
 	m_mdCollector.SetUserLoginField(m_szMdBrokerID, m_szMdUserID, m_szMdPassWord);
+	// 订阅合约
 	m_mdCollector.SubscribeMarketData(m_SubscribeInstrument);
-
+	// 连接行情
 #ifdef REALTIME_QUOTE
 	m_mdCollector.Connect("tcp://180.168.146.187:10131");
 	cwSleep(2000);
@@ -72,6 +73,7 @@ unsigned int PriceServerThread()
 	m_mdCollector.Connect(&m_PegasusSimulator);
 #endif // REALTIME_QUOTE
 
+	// 启动模拟器
 	m_PegasusSimulator.SimulationStart();
 
 	m_mdCollector.WaitForFinish();
@@ -88,6 +90,9 @@ int main()
 	m_cwShow.AddLog("GitHub: https://github.com/pegasusTrader/PandoraTrader");
 	m_cwShow.AddLog("Gitee: https://gitee.com/wuchangsheng/PandoraTrader\n");
 
+
+	/*****************就获取了一个配置文件名，就用这么多代码*****************/
+	// 获取当前执行文件的文件名
 	char exeFullPath[MAX_PATH];
 	memset(exeFullPath, 0, MAX_PATH);
 	std::string strFullPath;
@@ -109,9 +114,10 @@ int main()
 	}
 #endif // WIN32
 
+	// 模拟器配置文件
 	strFullPath = exeFullPath;
+	// 获取目录
 	strFullPath = strFullPath.substr(0, strFullPath.find_last_of("/\\"));
-
 #ifdef WIN32
 	strFullPath.append("\\PandoraSimulatorConfig.xml");
 #else
@@ -119,23 +125,30 @@ int main()
 #endif // WIN32
 
 
+	/*****************   m_PegasusSimulator初始化   *****************/
+	// 策略初始化
 	m_Strategy.InitialStrategy(nullptr);
-
+	// 模拟器根据配置文件初始化
 	m_PegasusSimulator.InitialSimulator(strFullPath.c_str());
 
+	// 行情模块 设置到模拟器
 #ifdef REALTIME_QUOTE
 	m_PegasusSimulator.SetMdSpi((void*)dynamic_cast<cwBasicMdSpi*>(&m_mdCollector));
 #else
 	m_PegasusSimulator.SetMdSpi((void*)(&m_mdCollector));
 #endif // REALTIME_QUOTE
 
+	// 交易模块  设置到模拟器
 	m_PegasusSimulator.SetTradeSpi((void*)&m_TradeChannel);
 
+	/*****************   三个模块相互注册   *****************/
+	// 策略模块注册
 	m_TradeChannel.RegisterBasicStrategy(dynamic_cast<cwBasicStrategy*>(&m_Strategy));
-
+	// 交易模块注册
 	m_mdCollector.RegisterTradeSPI(dynamic_cast<cwBasicTradeSpi*>(&m_TradeChannel));
+	// 行情模块注册
 	m_mdCollector.RegisterStrategy(dynamic_cast<cwBasicStrategy*>(&m_Strategy));
-
+	// 创建线程，启动工作
 	std::thread m_PriceServerThread = std::thread(PriceServerThread);
 
 	while (true)
