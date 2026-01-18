@@ -388,7 +388,7 @@ int main()
 		m_cwStategy.InitialStrategy(m_strStrategyConfigFile.c_str());
 	}
 
-
+	/*****************   三个模块相互注册   *****************/
 	m_TradeChannel.RegisterBasicStrategy(dynamic_cast<cwBasicStrategy*>(&m_cwStategy));
 
 	m_mdCollector.RegisterTradeSPI(dynamic_cast<cwBasicTradeSpi*>(&m_TradeChannel));
